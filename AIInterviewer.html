@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI面试助手 - 超级面试官</title>
+    <link rel="stylesheet" href="../static/css/index.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+        }
+
+        body {
+            background:
+                linear-gradient(160deg, #f0f4fb 0%, #e8eef8 30%, #f2f5fc 60%, #eaf0f9 100%),
+                repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(180, 200, 230, 0.06) 40px, rgba(180, 200, 230, 0.06) 41px),
+                repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(180, 200, 230, 0.06) 40px, rgba(180, 200, 230, 0.06) 41px);
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -120px;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(160, 200, 240, 0.18) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -100px;
+            left: -80px;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(180, 210, 245, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeDown 0.8s ease-out;
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 18px rgba(26, 115, 232, 0.06);
+        }
+
+        .header h1 {
+            background: linear-gradient(90deg, #1A73E8, #4285F4, #6da8f5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            margin-top: 0;
+        }
+
+        .header p {
+            color: #4a5c70;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            margin-bottom: 0;
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .interviewer-card {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(180, 200, 225, 0.35);
+            box-shadow: 0 4px 20px rgba(16, 115, 232, 0.06);
+            display: flex;
+            align-items: center;
+            animation: fadeUp 0.8s ease-out 0.2s backwards;
+            transition: all 0.35s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .interviewer-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(26, 115, 232, 0.3);
+            box-shadow: 0 8px 28px rgba(16, 115, 232, 0.1);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(232, 240, 254, 0.6);
+            margin-right: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #1A73E8;
+            flex-shrink: 0;
+            border: 2px solid rgba(26, 115, 232, 0.15);
+        }
+
+        .avatar::before {
+            content: "🤖";
+        }
+
+        .bubble {
+            position: relative;
+            background: rgba(26, 115, 232, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: white;
+            padding: 18px 20px;
+            border-radius: 18px;
+            max-width: 420px;
+            font-size: 15px;
+            line-height: 1.6;
+            box-shadow: 0 4px 16px rgba(26, 115, 232, 0.18);
+            animation: bubblePop 0.6s ease-out 0.4s backwards;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        @keyframes bubblePop {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .bubble::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 24px;
+            border: 10px solid transparent;
+            border-right-color: rgba(26, 115, 232, 0.85);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(180, 200, 225, 0.35);
+            box-shadow: 0 4px 20px rgba(16, 115, 232, 0.05);
+            animation: fadeUp 0.8s ease-out 0.5s backwards;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(26, 115, 232, 0.35);
+            background: rgba(248, 249, 255, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover {
+            background: rgba(232, 240, 254, 0.55);
+            border-color: rgba(26, 115, 232, 0.55);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(26, 115, 232, 0.08);
+        }
+
+        .upload-area.dragover {
+            border-color: rgba(13, 98, 208, 0.6);
+            background: rgba(215, 231, 255, 0.6);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        .upload-content h3 {
+            font-size: 20px;
+            color: #1A73E8;
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            color: #7b8ba0;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            color: #3c4a5c;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid rgba(180, 200, 225, 0.45);
+            border-radius: 10px;
+            font-size: 15px;
+            background: rgba(250, 251, 252, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            margin-bottom: 20px;
+            transition: all 0.25s ease;
+            color: #2c3e50;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: rgba(26, 115, 232, 0.55);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        select::placeholder, input::placeholder {
+            color: #a0b0c0;
+        }
+
+        .btn-wrapper {
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #1A73E8, #4285F4);
+            width: 100%;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin-top: 10px;
+            padding: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(26, 115, 232, 0.2);
+            letter-spacing: 0.5px;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #c5cdd8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(200, 210, 220, 0.4);
+        }
+
+        .file-name {
+            display: block;
+            margin: 12px 0;
+            color: #1A73E8;
+            font-weight: 500;
+            padding: 10px 14px;
+            background: rgba(232, 240, 254, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 8px;
+            font-size: 14px;
+            border-left: 3px solid rgba(26, 115, 232, 0.6);
+        }
+
+        .message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            padding: 16px 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: messageSlide 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .message-box:not(.error) {
+            background: rgba(52, 168, 83, 0.88);
+        }
+
+        .message-box.error {
+            background: rgba(220, 60, 50, 0.88);
+        }
+
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding: 16px 10px;
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 16px;
+            border: 1px solid rgba(180, 200, 225, 0.3);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            animation: fadeUp 0.8s ease-out 0.7s backwards;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-item {
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-item a {
+            text-decoration: none;
+            color: #6b7d95;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active a {
+            color: #1A73E8;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .nav-item.active a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 3px;
+            background: rgba(26, 115, 232, 0.7);
+            border-radius: 2px;
+        }
+
+        .required::after {
+            content: " *";
+            color: #e53935;
+        }
+    </style>
+</head>
+
+<body>
+<div class="header">
+    <h1>超级面试官</h1>
+    <p>AI面试助手</p>
+</div>
+
+<div class="interviewer-card">
+    <div class="avatar"></div>
+    <div class="bubble">"您好，请上传简历，我将为您生成个性化的面试问题！"</div>
+</div>
+
+<form id="interview-form" action="Interviewer_question" method="post" enctype="multipart/form-data">
+    <div class="card">
+        <div class="upload-area" id="uploadArea">
+            <input type="file" id="resume-file" name="file" hidden accept=".pdf,.doc,.docx">
+            <div class="upload-content">
+                <h3>📤 上传简历</h3>
+                <p class="upload-hint">（拖拽文件至此或点击上传）</p>
+                <span class="file-name" id="file-name-display">尚未选择文件</span>
+                <p class="upload-hint">支持格式：PDF/DOCX，最大20MB</p>
+            </div>
+        </div>
+
+        <label for="job-name" class="required">请选择您要应聘的岗位</label>
+        <input type="text" id="job-name" name="jobName" placeholder="输入岗位名称，如：产品经理、前端工程师..." required>
+
+        <label for="work-experience" class="required">请选择您的工作经验</label>
+        <select id="work-experience" name="workExperience" required>
+            <option value="">请选择工作经验</option>
+            <option value="应届生">应届生</option>
+            <option value="1-3年">1-3年</option>
+            <option value="3-5年">3-5年</option>
+            <option value="5年以上">5年以上</option>
+        </select>
+
+        <div class="btn-wrapper">
+            <button type="submit" class="btn" id="submit-btn">🎯 AI模拟面试</button>
+        </div>
+    </div>
+</form>
+
+<div id="message-box" class="message-box"></div>
+
+<!-- 底部导航：已新增 语音面试 按钮 -->
+<nav class="bottom-nav">
+    <div class="nav-item"><a href="/ResumeAnalysis">简历分析</a></div>
+    <div class="nav-item"><a href="/resume_builder">生成简历</a></div>
+    <div class="nav-item active"><a href="/AIInterviewer">AI超级面试官</a></div>
+    <div class="nav-item"><a href="/search_job">查找工作</a></div>
+    <div class="nav-item"><a href="/voice_interview">语音面试</a></div>
+</nav>
+
+<script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('resume-file');
+    const fileNameDisplay = document.getElementById('file-name-display');
+    const messageBox = document.getElementById('message-box');
+    const form = document.getElementById('interview-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+    });
+    fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+    function handleFile(file) {
+        const allowed = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!allowed.includes(file.type) && !['pdf','doc','docx'].includes(ext)) {
+            showMessage('不支持的文件类型，请上传PDF或Word文档', true);
+            resetFile();
+            return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+            showMessage('文件大小超过20MB限制', true);
+            resetFile();
+            return;
+        }
+        fileNameDisplay.textContent = file.name;
+        showMessage('文件准备就绪，可以开始模拟面试');
+    }
+
+    function resetFile() {
+        fileInput.value = '';
+        fileNameDisplay.textContent = '尚未选择文件';
+    }
+
+    function showMessage(msg, isErr=false) {
+        messageBox.textContent = msg;
+        messageBox.className = isErr ? 'message-box error' : 'message-box';
+        messageBox.style.display = 'block';
+        setTimeout(() => messageBox.style.display = 'none', 4000);
+    }
+
+    form.addEventListener('submit', (e) => {
+        if (!fileInput.files[0]) {
+            e.preventDefault();
+            showMessage('请选择简历文件', true);
+            return;
+        }
+        if (!document.getElementById('job-name').value.trim()) {
+            e.preventDefault();
+            showMessage('请输入目标岗位', true);
+            return;
+        }
+        if (!document.getElementById('work-experience').value) {
+            e.preventDefault();
+            showMessage('请选择工作经验', true);
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '⏳ 生成面试问题中...';
+    });
+</script>
+</body>
+</html>
